@@ -6,13 +6,13 @@ I am starting with this simplified flow:
 User input
    |
    v
-Tokenization
+Step 1: Tokenization
    |
    v
 Token IDs
    |
    v
-Embeddings
+Step 2: Embeddings
    |
    v
 More steps inside the model
@@ -23,14 +23,12 @@ Generated response
 
 Let's understand the first steps one by one:
 
-- **Tokenization:** The input text is broken into smaller pieces called tokens.
-- **Token IDs:** Each token is represented by a number from the tokenizer's vocabulary.
-- **Embeddings:** Each token ID is used to look up a vector (a list of numbers).
+- **Step 1 — Tokenization:** The input text is broken into smaller pieces called tokens. Each token is mapped to a token ID.
+- **Step 2 — Embeddings:** Each token ID is used to look up a vector (a list of numbers) in the embedding matrix.
 
 This is not the complete pipeline yet. I will add the steps inside the model as I learn about attention, transformer blocks and text generation.
 
 ## Related notes
 
-- [Tokens](tokens.md)
-- [Tokenization](tokenization.md)
-- [Embeddings](embeddings.md)
+- [Step 1: Tokenization](step-1-tokenization.md)
+- [Step 2: Embeddings](step-2-embeddings.md)
