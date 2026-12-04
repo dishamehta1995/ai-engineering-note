@@ -12,6 +12,7 @@ These are my notes from learning the basics of NLP and how an LLM processes text
 
 1. [Step 1: Tokenization](step-1-tokenization.md)
 2. [Step 2: Embeddings](step-2-embeddings.md)
+3. [Step 3: Self-Attention](step-3-self-attention.md)
 
 I will add the next steps here as I learn them.
 
@@ -25,6 +26,8 @@ Step 1: Tokenization
 Token IDs
    ↓
 Step 2: Embeddings
+   ↓
+Step 3: Self-Attention
    ↓
 More steps inside the model
    ↓
