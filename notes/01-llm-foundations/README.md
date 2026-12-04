@@ -15,6 +15,7 @@ These are my notes from learning the basics of NLP and how an LLM processes text
 3. [Step 3: Self-Attention](step-3-self-attention.md)
 4. [Step 4: Logits](step-4-logits.md)
 5. [Step 5: Softmax and Temperature](step-5-softmax-and-temperature.md)
+6. [Step 6: Sampling](step-6-sampling.md)
 
 I will add the next steps here as I learn them.
 
