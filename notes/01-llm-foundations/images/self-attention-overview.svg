@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><style>
+.t{font:700 30px Arial,sans-serif;fill:#182235}.s{font:20px Arial,sans-serif;fill:#344256}.xs{font:16px Arial,sans-serif;fill:#526176}.box{fill:#fff;stroke:#a8b6c8;stroke-width:2;rx:16}.blue{fill:#e7f0ff;stroke:#5791dc;stroke-width:2}.purple{fill:#f1eaff;stroke:#9a75d5;stroke-width:2}.green{fill:#e5f6ed;stroke:#4d9d75;stroke-width:2}.orange{fill:#fff0df;stroke:#d99a4c;stroke-width:2}.arrow{stroke:#718096;stroke-width:3;fill:none;marker-end:url(#a)}
+</style><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6" fill="#718096"/></marker></defs>
+<rect width="1200" height="650" fill="#f7f9fc"/>
+<text x="60" y="65" class="t">Self-attention: from tokens to context-aware representations</text>
+<text x="60" y="105" class="s">Each token creates a Query, Key and Value. Queries compare with all Keys; the resulting weights mix the Values.</text>
+<rect x="55" y="165" width="210" height="125" class="box"/><text x="160" y="205" text-anchor="middle" class="s">Input tokens</text>
+<g><rect x="75" y="225" width="50" height="42" class="blue"/><rect x="135" y="225" width="50" height="42" class="blue"/><rect x="195" y="225" width="50" height="42" class="blue"/><text x="100" y="253" text-anchor="middle" class="xs">The</text><text x="160" y="253" text-anchor="middle" class="xs">cat</text><text x="220" y="253" text-anchor="middle" class="xs">sat</text></g>
+<path d="M265 228 H315" class="arrow"/>
+<rect x="325" y="165" width="220" height="125" class="purple"/><text x="435" y="205" text-anchor="middle" class="s">Learned projections</text>
+<g><rect x="355" y="225" width="48" height="42" class="box"/><rect x="411" y="225" width="48" height="42" class="box"/><rect x="467" y="225" width="48" height="42" class="box"/><text x="379" y="253" text-anchor="middle" class="s">Q</text><text x="435" y="253" text-anchor="middle" class="s">K</text><text x="491" y="253" text-anchor="middle" class="s">V</text></g>
+<path d="M545 228 H595" class="arrow"/>
+<rect x="605" y="165" width="250" height="125" class="orange"/><text x="730" y="205" text-anchor="middle" class="s">Compare Q with K</text><text x="730" y="245" text-anchor="middle" class="xs">Dot products → scores</text><text x="730" y="272" text-anchor="middle" class="xs">Scale → Softmax</text>
+<path d="M855 228 H905" class="arrow"/>
+<rect x="915" y="165" width="230" height="125" class="green"/><text x="1030" y="205" text-anchor="middle" class="s">Attention weights</text><text x="1030" y="245" text-anchor="middle" class="xs">How much to use</text><text x="1030" y="272" text-anchor="middle" class="xs">each token's Value</text>
+<path d="M1030 290 V370 H730 V410" class="arrow"/>
+<rect x="555" y="420" width="350" height="115" class="blue"/><text x="730" y="462" text-anchor="middle" class="s">Weighted sum of Value vectors</text><text x="730" y="500" text-anchor="middle" class="xs">Combine information using the weights</text>
+<path d="M730 535 V575" class="arrow"/>
+<rect x="555" y="580" width="350" height="55" class="green"/><text x="730" y="615" text-anchor="middle" class="s">Context-aware token representation</text>
+<text x="60" y="470" class="xs">One Query is shown here.</text><text x="60" y="497" class="xs">Repeat for every token.</text>
+</svg>
