@@ -16,6 +16,7 @@ These are my notes from learning the basics of NLP and how an LLM processes text
 4. [Step 4: Logits](step-4-logits.md)
 5. [Step 5: Softmax and Temperature](step-5-softmax-and-temperature.md)
 6. [Step 6: Sampling](step-6-sampling.md)
+7. [Step 7: Detokenization](step-7-detokenization.md)
 
 I will add the next steps here as I learn them.
 
