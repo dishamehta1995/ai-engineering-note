@@ -20,9 +20,7 @@ For example, consider the word **"it"** in our sentence:
 
 > "The animal didn't cross the street because it was tired."
 
-To understand what "it" refers to, the model can learn to use information from other words — such as "animal" and "tired".
-
-Self-attention helps the model build these contextual relationships. It does not use a fixed grammar rule saying that "it" must refer to "animal"; the relationships are learned from data.
+To understand "it" in context, the model can use information from the words that came before it — such as "animal". Self-attention helps the model build these contextual representations. It does not use a fixed grammar rule saying that "it" must refer to "animal"; relationships are learned from data.
 
 ## Where does self-attention fit?
 
@@ -82,7 +80,7 @@ Dot product:
 
 So, the raw attention score is **11**.
 
-For our sentence, the Query for "it" is compared with the Keys for all the tokens:
+For our sentence, in a **causal decoder-only LLM**, the Query for "it" is compared with the Keys for "The", "animal", "didn’t", "cross", "the", "street", "because" and "it" itself. It cannot attend to "was", "tired" or the full stop because those tokens come later:
 
 ```mermaid
 flowchart TD
@@ -91,7 +89,6 @@ flowchart TD
     C --> K2["Key: animal"]
     C --> K3["Key: didn't"]
     C --> K4["Key: street"]
-    C --> K5["Key: tired"]
     K1 --> S["Raw attention scores"]
     K2 --> S
     K3 --> S
@@ -231,7 +228,7 @@ For example, when processing the word "it" in our sentence, the model can use th
 
 This restriction prevents the model from seeing future information when it is supposed to predict the next token.
 
-The earlier examples about "it" and "tired" illustrate how attention can represent relationships in a sentence; they should not be read as saying a causal decoder can look ahead at "tired" while processing "it".
+For example, when processing "it", the model cannot look ahead at "tired". It can use the earlier context. When processing a later position, such as the final full stop, it can attend to the tokens before that position, including "tired".
 
 ## The complete attention flow
 
