@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600">
+<defs><style>.t{font:700 30px Arial,sans-serif;fill:#182235}.s{font:20px Arial,sans-serif;fill:#344256}.sm{font:16px Arial,sans-serif;fill:#526176}.b{fill:#e7f0ff;stroke:#5791dc;stroke-width:2}.g{fill:#e5f6ed;stroke:#4d9d75;stroke-width:2}.o{fill:#fff0df;stroke:#d99a4c;stroke-width:2}.arr{stroke:#718096;stroke-width:3;fill:none;marker-end:url(#m)}</style><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L9 3 L0 6" fill="#718096"/></marker></defs>
+<rect width="1100" height="600" fill="#f7f9fc"/><text x="55" y="65" class="t">How attention weights create a context vector</text><text x="55" y="105" class="s">A higher weight means that Value contributes more to this token's new representation.</text>
+<g><rect x="65" y="165" width="260" height="90" rx="14" class="b"/><text x="195" y="200" text-anchor="middle" class="s">Value vector: The</text><text x="195" y="232" text-anchor="middle" class="sm">[0.2, 0.5, 0.1]</text>
+<rect x="65" y="285" width="260" height="90" rx="14" class="b"/><text x="195" y="320" text-anchor="middle" class="s">Value vector: animal</text><text x="195" y="352" text-anchor="middle" class="sm">[0.8, 0.3, 0.6]</text>
+<rect x="65" y="405" width="260" height="90" rx="14" class="b"/><text x="195" y="440" text-anchor="middle" class="s">Value vector: tired</text><text x="195" y="472" text-anchor="middle" class="sm">[0.4, 0.7, 0.9]</text></g>
+<g><rect x="385" y="165" width="170" height="90" rx="14" class="o"/><text x="470" y="200" text-anchor="middle" class="s">Weight: 11%</text><text x="470" y="232" text-anchor="middle" class="sm">× Value(The)</text>
+<rect x="385" y="285" width="170" height="90" rx="14" class="o"/><text x="470" y="320" text-anchor="middle" class="s">Weight: 84%</text><text x="470" y="352" text-anchor="middle" class="sm">× Value(animal)</text>
+<rect x="385" y="405" width="170" height="90" rx="14" class="o"/><text x="470" y="440" text-anchor="middle" class="s">Weight: 5%</text><text x="470" y="472" text-anchor="middle" class="sm">× Value(tired)</text></g>
+<path d="M325 210 H385 M325 330 H385 M325 450 H385" class="arr"/>
+<path d="M555 210 H630 V315 H675 M555 330 H675 M555 450 H630 V345 H675" class="arr"/>
+<rect x="685" y="265" width="175" height="130" rx="14" class="g"/><text x="772" y="310" text-anchor="middle" class="s">Add weighted</text><text x="772" y="340" text-anchor="middle" class="s">Value vectors</text><text x="772" y="370" text-anchor="middle" class="sm">Element by element</text>
+<path d="M860 330 H910" class="arr"/><rect x="920" y="265" width="150" height="130" rx="14" class="g"/><text x="995" y="310" text-anchor="middle" class="s">Context</text><text x="995" y="340" text-anchor="middle" class="s">vector</text><text x="995" y="370" text-anchor="middle" class="sm">New token state</text>
+<text x="65" y="555" class="sm">Weights are illustrative. In a real model, Value vectors have many dimensions and the weighted sum is calculated numerically.</text>
+</svg>
