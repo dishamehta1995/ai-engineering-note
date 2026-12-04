@@ -1,232 +1,257 @@
 # LLM Foundations: NLP, LLMs, Tokens and Embeddings
 
-> Learning note based on my first-pass explanations. The goal is to build a correct mental model before going deeper into transformer internals.
+These are my notes from learning the basics of NLP and how an LLM processes text. I am writing the concepts in my own words and improving my understanding as I go.
 
 ## 1. What is NLP?
 
-**Natural Language Processing (NLP)** is a field at the intersection of computer science, artificial intelligence, machine learning and linguistics. It focuses on enabling computers to process, analyse and generate human language.
+NLP stands for **Natural Language Processing**.
 
-NLP is not only about recognising individual words. Many tasks require interpreting how words relate to one another in a sentence or a larger context.
+It is a field of AI and machine learning that focuses on working with human language. The goal is to help computers process language, find patterns in it and generate language.
+
+It is not just about understanding individual words. In many cases, the computer also needs to look at the context of a word or sentence to figure out what it means.
 
 ### Common NLP tasks
 
-| Task | What it does | Example |
-|---|---|---|
-| Text classification | Assigns a category to a piece of text | Sentiment analysis: positive, negative or neutral |
-| Sequence / token classification | Assigns a label to each token or span | Part-of-speech tagging, named entity recognition |
-| Text generation | Produces new text | Completing a sentence or drafting a response |
-| Question answering | Finds or generates an answer using supplied context | Answering a question from a passage |
-| Machine translation | Converts text from one language to another | English to Hindi |
-| Summarisation | Produces a shorter version while retaining key information | Summarising an article |
-| Sentence relationship tasks | Estimates how two sentences relate | Semantic similarity or natural-language inference |
+1. **Classifying a sentence:** Finding out what a sentence is about or which category it belongs to. For example, checking whether a review is positive or negative.
+2. **Classifying words in a sentence:** Identifying whether a word is a noun, verb or adjective. It can also identify names of people, places or organisations. This is called Named Entity Recognition (NER).
+3. **Generating text:** Completing a prompt or generating a response.
+4. **Finding an answer from text:** Given a question and some context, finding an answer using the information in that context.
+5. **Changing or shortening text:** Translating text into another language or summarising a long passage.
 
-NLP also connects to speech technologies such as speech recognition and speech-to-text. Image understanding and image captioning are more specifically computer vision or multimodal AI tasks, although they can be combined with language models.
+NLP is not limited to written text. It is also used in speech-related tasks, such as converting audio into text.
 
-### Why NLP matters in AI Engineering
+Image understanding and image captioning are mainly computer vision tasks. They can also be combined with language models in multimodal AI systems.
 
-LLM-powered applications build on many language-processing capabilities: classification, extraction, summarisation, question answering and generation. Knowing the task helps us choose the right model behaviour, prompt, output format and evaluation method.
+### Why is NLP important?
+
+Many things we build with LLMs are language tasks: answering questions, summarising text, extracting information, classifying messages and generating responses. NLP helps us understand these tasks.
 
 ## 2. What is an LLM?
 
-A **Large Language Model (LLM)** is a machine-learning model trained on large collections of text (and, in some systems, other modalities) to model language and generate text.
+LLM stands for **Large Language Model**.
 
-A common way to use an autoregressive LLM is to provide a sequence of tokens and have the model predict a probability distribution for the next token. It generates a response by repeating this process.
+An LLM is an AI model trained on a very large amount of data so that it can learn patterns in language and generate human-like text.
 
-### Common characteristics
+### What makes an LLM special?
 
-1. **Scale:** Many LLMs have millions, billions or more learned parameters. The exact size varies; "large" does not mean every LLM has the same parameter count.
-2. **General-purpose capabilities:** A single model can often perform several language tasks without being separately trained for each task.
-3. **In-context learning:** A model can adapt its response to examples or instructions in the prompt, without changing its learned parameters during that interaction.
-4. **Capabilities that emerge with scale:** Some abilities become more apparent as models and training improve. The term "emergent abilities" is used in this area, although how to define and measure emergence is still debated.
+1. **Scale:** LLMs can have millions or billions of parameters. Parameters are values the model learns during training.
+2. **General capabilities:** The same model can perform different tasks, such as answering questions, summarising text and generating content. We don't need to train a separate model for every task.
+3. **In-context learning:** We can give examples in the prompt, and the model can use those examples to guide its answer. It does not mean the model is changing its parameters every time we give it an example.
+4. **Emergent abilities:** As models become larger and training improves, they can show abilities that were not directly programmed as separate features. The exact meaning of "emergent" is still discussed by researchers.
 
-### Limitations
+### Limitations of LLMs
 
-- **Hallucinations:** A model can produce plausible-sounding statements that are incorrect or unsupported.
-- **Unreliable reasoning and factuality:** Fluent output is not proof that the answer is correct.
-- **Bias:** Outputs can reflect biases in training data, fine-tuning data or the prompt.
-- **Context limits:** A model can process only a bounded amount of context in a single request.
-- **Compute and cost:** Training and serving capable models can require substantial compute, memory and energy.
-- **Sensitivity to context:** Ambiguity, missing information, cultural references, sarcasm and humour can be difficult to interpret reliably.
+1. **Hallucinations:** An LLM can give an answer that sounds confident but is actually wrong.
+2. **Understanding:** LLMs learn patterns from data. They do not understand the world in exactly the same way humans do.
+3. **Bias:** They can repeat biases that exist in their training data.
+4. **Context window:** A model can only process a limited amount of text in one request. This limit is called the context window.
+5. **Computational resources:** Training and running large models can require a lot of computing power and can be expensive.
 
-### Important nuance: does an LLM understand language?
+LLMs can also struggle with things like ambiguity, sarcasm, humour and cultural context.
 
-An LLM does not understand the world in the same way a human does. It learns statistical and structural patterns from training data and uses those patterns to predict outputs. Whether this counts as "understanding" depends on what we mean by understanding; avoid treating either human-like understanding or a complete absence of useful representations as a settled technical fact.
+## 3. How does an LLM work?
 
-## 3. A first look at how an LLM processes text
+I am starting with this simplified flow:
 
-A simplified high-level flow for a text-generation model is:
+~~~text
+User input
+   |
+   v
+Tokenization
+   |
+   v
+Token IDs
+   |
+   v
+Embeddings
+   |
+   v
+More steps inside the model
+   |
+   v
+Generated response
+~~~
 
-```mermaid
-flowchart LR
-    A[User input] --> B[Tokenization]
-    B --> C[Token IDs]
-    C --> D[Token embeddings]
-    D --> E[Position information]
-    E --> F[Transformer layers]
-    F --> G[Next-token scores]
-    G --> H[Token selection]
-    H --> I[Generated token]
-    I --> J{Continue?}
-    J -- Yes --> F
-    J -- No --> K[Detokenized response]
-```
+Let's understand the first two steps I have studied so far.
 
-This is a simplified mental model. Actual architectures and positional methods vary. The next sections focus on tokenization and embeddings; transformer layers and generation will be documented as they are studied.
+## 4. What are tokens?
 
-## 4. Tokens and tokenization
+A token is a small piece of text that a model works with.
 
-### What is a token?
+A token can be:
+- A complete word
+- Part of a word
+- A punctuation mark
+- Sometimes a space or another small piece of text
 
-A **token** is a unit used by a model's tokenizer to represent text. Depending on the tokenizer and the input, a token may represent a whole word, part of a word, punctuation, whitespace or another byte/character-level unit.
+So, one token is not always equal to one word.
 
-A token is not necessarily the same thing as a word.
+### What is a token ID?
 
-A **token ID** is the integer identifier assigned to a token in a tokenizer's vocabulary. The model receives token IDs rather than raw text.
+Each token in a tokenizer's vocabulary has a number assigned to it. This number is called a **token ID**.
 
-### Why tokenize text?
+For example, imagine the tokenizer converts a sentence into these IDs:
 
-Neural language models operate on numerical representations. Tokenization provides a consistent way to convert text into a sequence of vocabulary IDs that the model can process.
+~~~text
+"Hello world"
+      |
+      v
+[15496, 1917]
+~~~
 
-It is a bridge between raw text and the model's numerical input representation.
+These numbers are just an example. The actual IDs depend on which tokenizer is being used.
 
-### How does it work?
+Computers and neural networks work with numbers, so the text is first converted into token IDs.
 
-1. A tokenizer applies its tokenization rules to the input text.
-2. It splits the text into tokens according to its vocabulary and algorithm.
-3. Each token is mapped to its integer token ID.
-4. The result is a sequence of IDs.
+### How does tokenization work?
 
-For example, the exact tokenization of `cryptocurrency` depends on the tokenizer. One tokenizer might split it into `crypto` + `currency`; another might split it differently or represent it as a single token. This is an illustrative example, not a universal rule.
+1. We give the tokenizer some text.
+2. The tokenizer breaks the text into tokens.
+3. It checks its vocabulary and maps each token to its token ID.
+4. We get a sequence of numbers.
 
-### Vocabulary and subword tokenization
+### What if a word is not in the vocabulary?
 
-A tokenizer has a finite vocabulary. Common text patterns may have their own token IDs. Less common words can be represented as multiple smaller units, often using subword tokenization. Some tokenizers use byte-level approaches so they can represent text beyond a fixed list of whole words.
+A tokenizer does not need to have every possible word as one entry in its vocabulary.
 
-Different models can use different tokenizers and vocabularies. Therefore, the same text can produce different token IDs and token counts across models.
+It can break an uncommon or long word into smaller pieces. This is called **subword tokenization**.
 
-### Correcting my initial mental model
+For example, imagine the word cryptocurrency is not available as one token. A tokenizer might split it into:
 
-| Initial explanation | More precise explanation |
-|---|---|
-| Every word becomes a token. | A token can be a word, subword, punctuation, whitespace or byte-level unit. |
-| Every model has a fixed number for each word. | A tokenizer maps vocabulary entries to IDs; tokenizers differ between models. |
-| Computers only understand numbers. | Neural networks process numerical representations. Token IDs are the input symbols, which are then mapped to vectors. |
-| An unknown word is always split into known words. | Tokenizers use their specific subword or byte-level algorithm; the split is not necessarily into meaningful whole words. |
+~~~text
+cryptocurrency
+      |
+      v
+crypto + currency
+      |
+      v
+ token 1 + token 2
+~~~
 
-## 5. Embeddings
+This is only an example. Different tokenizers can split the same word differently.
 
-### What is an embedding?
+### Why do we need tokenization?
 
-An **embedding** is a vector of numbers that represents a token (or, in other contexts, another item such as a sentence, image or document) in a continuous, multidimensional space.
+The model cannot directly process the raw text we type. Tokenization converts that text into token IDs, which the model can then convert into vectors.
 
-Token IDs are discrete identifiers. Embeddings map those IDs to dense numerical vectors that a neural network can process.
+Think of tokenization as the first step that converts our text into a format the model can work with.
+
+### One important thing to remember
+
+Every model does not necessarily use the same tokenizer or vocabulary. So the same sentence can have different token IDs or even a different number of tokens in different models.
+
+## 5. What are embeddings?
+
+Now that we have token IDs, the next step is to convert them into vectors. This is where **embeddings** come in.
 
 ### Why do we need embeddings?
 
-A token ID is just an identifier. The numerical difference between token ID 100 and token ID 101 does not mean those tokens are semantically related.
+A token ID is just a number assigned to a token. The number itself does not tell the model what the token represents.
 
-An embedding provides a learned vector representation that the model can use as input to its neural-network layers.
+For example, token ID 100 is not more meaningful than token ID 101. The difference between these numbers does not tell us whether the words are related.
 
-### How does the token embedding lookup work?
+The model needs a better numerical representation to work with. Embeddings provide that representation.
 
-A model has a learned **embedding matrix**. Conceptually:
+### How do embeddings work?
 
-- Each row corresponds to a token ID in the vocabulary.
-- Each row contains a vector of numbers.
-- The vector length is the embedding dimension.
-- Looking up a token ID retrieves its corresponding row.
+Think of embeddings as a giant lookup table.
 
-If the vocabulary contains (V) tokens and the embedding dimension is (d), the embedding matrix has shape:
+Every model has an embedding matrix. This matrix contains rows of numbers, and each row belongs to a token ID.
 
-`V \times d`
+When a token ID comes in:
+1. The model looks up that ID in the embedding matrix.
+2. It gets the vector (a list of numbers) from the matching row.
+3. It does this for every token in the input sequence.
+4. All these vectors form a matrix, which is passed to the next part of the model.
 
-For a sequence containing (n) tokens, looking up their embeddings produces a matrix with shape:
+A simple example:
 
-`n \times d`
+~~~text
+Token IDs:       [  10,  25,  42 ]
+                   |    |    |
+                   v    v    v
+              Embedding matrix
+                   |    |    |
+                   v    v    v
+Vectors:        [v1]  [v2]  [v3]
+                   \    |    /
+                    \   |   /
+                 Sequence matrix
+~~~
 
-This is the numerical representation passed onward through the model.
+The actual vectors contain many numbers. I am using v1, v2 and v3 just to keep the example simple.
 
-### A visual mental model
+### What does a vector mean here?
 
-```text
-Input text
-   |
-   v
-Tokenizer
-   |
-   v
-Token IDs:       [  42,  105,  900 ]
-                    |     |     |
-                    v     v     v
-Embedding matrix (conceptual lookup table)
-                    |     |     |
-                    v     v     v
-Vectors:          [v1]  [v2]  [v3]
-                    \     |     /
-                     \    |    /
-                      Sequence matrix
-                           |
-                           v
-                    Transformer layers
-```
+A vector is simply a list of numbers.
 
-### Do similar words have similar embeddings?
+For example:
 
-Embedding vectors are learned during model training. They can capture useful relationships between tokens. Tokens used in similar contexts may develop related vector representations, and similarity measures can sometimes reveal semantic or syntactic relationships.
+~~~text
+[0.12, -0.45, 0.78, 0.33, ...]
+~~~
 
-However, do not assume every pair of related words will always have nearby vectors. The geometry depends on the model, training process and representation being examined.
+The number of values in each vector is called the **embedding dimension**.
 
-Also distinguish between:
+The embedding matrix has:
+- One row for each token in the vocabulary.
+- A fixed number of values in each row (the embedding dimension).
 
-- **Input token embeddings:** The initial learned vector looked up for each token ID.
-- **Contextual representations:** The representations produced after the token information passes through transformer layers. These can depend on the surrounding sequence.
+### Do similar words have similar vectors?
 
-### What about token position?
+The model learns these vectors during training.
 
-A sequence is ordered, but a basic embedding lookup alone gives a vector for each token ID; it does not by itself explain where that token appeared in the sequence.
+Over time, the vectors can capture useful relationships between tokens. For example, words that are used in similar contexts may have related vector representations.
 
-Models therefore include position information so they can make use of token order. Some architectures add positional vectors to token embeddings. Others use different mechanisms, such as rotary position embeddings (RoPE). The exact method depends on the architecture.
+This is one way the model learns patterns from language. The vectors are not dictionary definitions of words.
 
-For now, the key idea is: **the model needs both token information and information about where tokens occur in the sequence.**
+### What about the position of each token?
 
-### Correcting my initial mental model
+There is one more thing to consider.
 
-| Initial explanation | More precise explanation |
+The model also needs to know the order of tokens in a sentence. The embedding lookup gives us a vector for each token, but we also need information about where each token appears.
+
+For example:
+
+~~~text
+"Dog bites man"
+"Man bites dog"
+~~~
+
+The same words are present, but the order changes the meaning.
+
+So models also use **positional information** to keep track of token positions.
+
+Some models add positional values to token embeddings. Other models use a different technique. The exact approach depends on the model architecture.
+
+For now, remember this: the model needs information about both the token and its position in the sequence.
+
+## 6. Quick recap
+
+| Concept | My understanding |
 |---|---|
-| Embeddings give token IDs meaning. | They provide learned numerical representations that make useful patterns available to the network; they are not dictionary definitions. |
-| Similar words always have similar vectors. | Related usage can be reflected in vector relationships, but this is not guaranteed for every pair. |
-| Every model adds a positional encoding matrix. | Models need position information, but the mechanism varies by architecture. |
-| The embedding matrix can be any size. | Its dimensions are determined by the model's vocabulary size and embedding dimension. |
+| NLP | A field of AI focused on working with human language |
+| LLM | A model trained on large amounts of data to learn language patterns and generate text |
+| Token | A small piece of text processed by the model |
+| Token ID | A number assigned to a token by the tokenizer |
+| Tokenization | Breaking text into tokens and converting them into IDs |
+| Embedding | A vector of numbers looked up for a token ID |
+| Embedding matrix | A lookup table containing vectors for the vocabulary |
+| Positional information | Information that tells the model where tokens appear in a sequence |
 
-## 6. Key takeaways
+## 7. Questions to check my understanding
 
-- NLP is the broader field concerned with processing and generating human language.
-- LLMs are machine-learning models that learn patterns from large datasets and can perform many language tasks.
-- A token is not necessarily a whole word.
-- A tokenizer converts text into token IDs using a vocabulary and tokenization algorithm.
-- Token IDs are identifiers; embeddings map them to learned vectors.
-- The embedding matrix is conceptually a lookup table from token IDs to vectors.
-- Models also need position information to process ordered sequences.
-- Initial token embeddings and later contextual representations are related but not the same thing.
+1. Why do we convert text into tokens?
+2. Is one token always equal to one word?
+3. What is the difference between a token and a token ID?
+4. Why do we need embeddings if we already have token IDs?
+5. What does one row in an embedding matrix represent?
+6. Why does a model need positional information?
 
-## 7. Knowledge-check questions
+## 8. What I need to learn next
 
-Try answering these without looking at the note:
+I have understood how text gets converted into token IDs and how token IDs are looked up in the embedding matrix.
 
-1. How is NLP different from an LLM?
-2. Why is a token not necessarily a word?
-3. What does a token ID represent?
-4. Why can't we treat token IDs as meaningful numerical measurements?
-5. What is an embedding matrix, and what do its rows represent?
-6. Why does a model need position information?
-7. What is the difference between an input token embedding and a contextual representation?
+The next step is to understand what happens after embeddings: **how does the model use the surrounding tokens to understand the context of a token?**
 
-## 8. What to learn next
-
-Continue with **Transformer internals**:
-
-1. What problem does attention solve?
-2. How does self-attention use information from other tokens in the sequence?
-3. How do transformer layers turn initial token representations into contextual representations?
-
-Do not move on just because the definitions look familiar. First, try explaining the token-ID-to-embedding lookup in your own words.
+That will lead me to attention and transformer internals.
