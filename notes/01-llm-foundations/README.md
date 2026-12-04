@@ -2,25 +2,29 @@
 
 These are my notes from learning the basics of NLP and how an LLM processes text. I am keeping each concept in a separate file so I can add to it as I learn.
 
-## Topics
+## Background
 
-1. [What is NLP?](nlp.md)
-2. [What is an LLM?](what-is-an-llm.md)
-3. [How does an LLM work?](how-llms-work.md)
-4. [Tokens](tokens.md)
-5. [Tokenization](tokenization.md)
-6. [Embeddings](embeddings.md)
+- [What is NLP?](nlp.md)
+- [What is an LLM?](what-is-an-llm.md)
+- [How does an LLM work?](how-llms-work.md)
+
+## Steps inside the LLM
+
+1. [Step 1: Tokenization](step-1-tokenization.md)
+2. [Step 2: Embeddings](step-2-embeddings.md)
+
+I will add the next steps here as I learn them.
 
 ## Learning flow
 
 ```text
 Text input
    ↓
-Tokenization
+Step 1: Tokenization
    ↓
 Token IDs
    ↓
-Embeddings
+Step 2: Embeddings
    ↓
 More steps inside the model
    ↓
