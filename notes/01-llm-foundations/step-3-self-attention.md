@@ -36,15 +36,13 @@ For every token, the model creates three vectors:
 
 The model creates these vectors by applying learned transformations to the token representations.
 
-\`\`\`text
-Token representations
-        |
-        v
-  -----------------
-  |       |       |
-  Q       K       V
-Question Match  Information
-\`\`\`
+~~~mermaid
+flowchart TD
+    A["Token representations"] --> B["Learned projections"]
+    B --> Q["Query (Q)<br/>What am I looking for?"]
+    B --> K["Key (K)<br/>How can I be matched?"]
+    B --> V["Value (V)<br/>What information do I provide?"]
+~~~
 
 Think of it this way:
 - Query is the question a token is asking.
@@ -59,7 +57,7 @@ The comparison is done using a **dot product**. The dot product gives a score th
 
 For example:
 
-\`\`\`text
+~~~text
 Query = [2, 3]
 Key   = [4, 1]
 
@@ -67,23 +65,24 @@ Dot product:
 (2 × 4) + (3 × 1)
 = 8 + 3
 = 11
-\`\`\`
+~~~
 
 So, the raw attention score is **11**.
 
 The model does this comparison between a token's Query and all the Keys.
 
-\`\`\`text
-                 Query of "it"
-                       |
-          ---------------------------
-          |            |            |
-       Key: The     Key: animal   Key: tired
-          |            |            |
-       Score 1       Score 8      Score 5
-\`\`\`
+~~~mermaid
+flowchart TD
+    Q["Query for the token 'it'"] --> C["Compare with every Key"]
+    C --> K1["Key: The"]
+    C --> K2["Key: animal"]
+    C --> K3["Key: tired"]
+    K1 --> S1["Raw score"]
+    K2 --> S2["Raw score"]
+    K3 --> S3["Raw score"]
+~~~
 
-These numbers are illustrative. The scores are called **attention scores**. At this stage, they are raw scores — they are not yet attention weights.
+The scores shown here are illustrative. They are called **attention scores**. At this stage, they are raw scores — they are not yet attention weights.
 
 ### 3. Scale the scores and apply Softmax
 
@@ -100,14 +99,12 @@ Softmax converts the scores into weights:
 
 For example, imagine Softmax produces these weights:
 
-\`\`\`text
+~~~text
 Token:    The     animal    tired
 Weight:   11%      84%       5%
-\`\`\`
+~~~
 
 These are illustrative weights, not the calculated Softmax result of the example dot-product scores above.
-
-The important idea is:
 
 **Attention scores → Softmax → Attention weights**
 
@@ -117,15 +114,22 @@ Now that the model has attention weights, it uses them to combine the Value vect
 
 A token's Value vector is multiplied by its attention weight. Then all the weighted Value vectors are added together.
 
-\`\`\`text
-Value(The)     × 11%  ----\\
-                           \\
-Value(animal)  × 84%  ------+----> Add them together
-                           /             |
-Value(tired)   ×  5%  ----/              v
-                                      Context
-                                       vector
-\`\`\`
+~~~mermaid
+flowchart TD
+    A["Attention weights"] --> W1["Weight for The"]
+    A --> W2["Weight for animal"]
+    A --> W3["Weight for tired"]
+    V1["Value: The"] --> M1["Multiply"]
+    V2["Value: animal"] --> M2["Multiply"]
+    V3["Value: tired"] --> M3["Multiply"]
+    W1 --> M1
+    W2 --> M2
+    W3 --> M3
+    M1 --> SUM["Add weighted Value vectors"]
+    M2 --> SUM
+    M3 --> SUM
+    SUM --> OUT["Context vector"]
+~~~
 
 The result is a **context vector** for the token whose Query we started with.
 
@@ -144,24 +148,19 @@ So far, we followed the calculation for one token's Query. But the model does th
 
 At the end, we have a new context-aware representation for every token.
 
-\`\`\`text
-Input token representations
-             |
-             v
-      Self-attention
-             |
-     -----------------
-     |       |       |
-  Token 1  Token 2  Token 3
-     |       |       |
-  Context  Context  Context
-  vector   vector   vector
-     |       |       |
-     -----------------
-             |
-             v
-  Context-aware representations
-\`\`\`
+~~~mermaid
+flowchart TD
+    A["Input token representations"] --> B["Self-attention calculation"]
+    B --> C1["Token 1 Query"]
+    B --> C2["Token 2 Query"]
+    B --> C3["Token 3 Query"]
+    C1 --> D1["Context vector 1"]
+    C2 --> D2["Context vector 2"]
+    C3 --> D3["Context vector 3"]
+    D1 --> E["Context-aware token representations"]
+    D2 --> E
+    D3 --> E
+~~~
 
 ## What is a context vector?
 
@@ -184,75 +183,43 @@ Different heads may learn different patterns, for example:
 
 These are examples of patterns heads *might* learn. Heads do not have fixed, pre-assigned roles.
 
-\`\`\`text
-               Input representations
-                         |
-          --------------------------------
-          |              |               |
-        Head 1         Head 2          Head 3
-          |              |               |
-     Self-attention Self-attention  Self-attention
-          |              |               |
-          --------------------------------
-                         |
-                  Concatenate outputs
-                         |
-                         v
-                 Output projection
-                         |
-                         v
-              Multi-head attention output
-\`\`\`
+~~~mermaid
+flowchart TD
+    A["Input representations"] --> H1["Attention head 1"]
+    A --> H2["Attention head 2"]
+    A --> H3["Attention head 3"]
+    H1 --> C["Concatenate head outputs"]
+    H2 --> C
+    H3 --> C
+    C --> P["Output projection"]
+    P --> O["Multi-head attention output"]
+~~~
 
 Each head has its own learned Q, K and V projections and produces its own output. The outputs from all heads are **concatenated** and then passed through an output projection to create the multi-head attention output.
 
 ## The complete attention flow
 
-\`\`\`text
-Input embeddings + positional information
-                  |
-                  v
-            Create Q, K, V
-                  |
-                  v
-        Compare Queries with Keys
-                  |
-                  v
-           Raw attention scores
-                  |
-                  v
-             Scale scores
-                  |
-                  v
-               Softmax
-                  |
-                  v
-           Attention weights
-                  |
-                  v
-       Weighted sum of Value vectors
-                  |
-                  v
-           Context vectors
-                  |
-                  v
-       Repeat across attention heads
-                  |
-                  v
-        Concatenate head outputs
-                  |
-                  v
-          Output projection
-                  |
-                  v
-       Multi-head attention output
-\`\`\`
+~~~mermaid
+flowchart TD
+    A["Input embeddings + positional information"] --> B["Create Q, K and V"]
+    B --> C["Compare Queries with Keys"]
+    C --> D["Raw attention scores"]
+    D --> E["Scale scores"]
+    E --> F["Softmax"]
+    F --> G["Attention weights"]
+    G --> H["Weighted sum of Value vectors"]
+    H --> I["Context vectors"]
+    I --> J["Repeat across attention heads"]
+    J --> K["Concatenate head outputs"]
+    K --> L["Output projection"]
+    L --> M["Multi-head attention output"]
+~~~
 
 The scaled dot-product attention calculation is often written as:
 
-\`\`\`text
+~~~text
 Attention(Q, K, V) = softmax((QKᵀ) / √dₖ) V
-\`\`\`
+~~~
 
 Don't worry about memorizing the formula yet. It represents the same steps we just walked through:
 
