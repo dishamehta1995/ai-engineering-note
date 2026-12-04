@@ -27,7 +27,9 @@ For example, a tokenizer might split our sentence into:
  " the", " street", " because", " it", " was", " tired", "."]
 ```
 
-Each piece is a token. This split is illustrative; the actual tokens depend on the tokenizer being used.
+Each piece is a token. Notice that some tokens include a leading space. Tokenization is not simply splitting text wherever there is a space.
+
+This split is illustrative; the actual tokens depend on the tokenizer being used.
 
 ## What is a tokenizer?
 
@@ -130,29 +132,22 @@ This means the same sentence can produce:
 
 This also matters because LLMs have a context window, which limits how many tokens they can process in a single input sequence. We'll explore context windows separately.
 
-## Quick recap
+## Summary: What, Why and How?
 
-| Concept | My understanding |
-|---|---|
-| Token | A small piece of text produced by a tokenizer |
-| Tokenizer | Converts text into tokens and token IDs |
-| Token ID | Numerical identifier assigned to a token |
-| Tokenization | Converting text into a sequence of token IDs |
-| Subword tokenization | Breaking words into smaller pieces |
+**1. What is tokenization?**
 
-## Questions to check my understanding
+Tokenization is the preprocessing step that breaks input text into smaller pieces called tokens and maps those tokens to numerical IDs.
 
-1. Is one token always equal to one word?
-2. What is the difference between a token and a token ID?
-3. What does a tokenizer do?
-4. Why do neural networks need numerical representations?
-5. Why might two different models tokenize the same sentence differently?
-6. What is subword tokenization?
+**2. Why do we need it?**
+
+Neural networks work with numbers rather than raw text. Tokenization converts human-readable text into token IDs that the model can use as input.
+
+**3. How does it work?**
+
+A tokenizer splits the input into tokens using its vocabulary and tokenization rules, then maps each token to its corresponding ID. The result is a sequence of token IDs.
 
 ## Next step
 
-Now we have converted our input text into token IDs.
-
-But these IDs are just numerical identifiers. How does the model turn them into numerical representations that it can work with?
+We have converted our input text into token IDs. But these IDs are just identifiers. How does the model turn them into numerical representations it can work with?
 
 Next: [Step 2: Embeddings](step-2-embeddings.md).
