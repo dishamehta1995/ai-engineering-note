@@ -26,6 +26,10 @@ To understand the word "it", the model needs to connect it with "animal". Self-a
 
 Let's follow the calculation one step at a time.
 
+![Self-attention overview: tokens become context-aware representations](./images/self-attention-overview.svg)
+
+*Big picture: the model creates Q, K and V, calculates attention weights, and uses them to build context-aware representations.*
+
 ### 1. Create Query, Key and Value vectors
 
 For every token, the model creates three vectors:
@@ -108,6 +112,10 @@ These are illustrative weights, not the calculated Softmax result of the example
 
 **Attention scores → Softmax → Attention weights**
 
+The matrix below is an example of an **attention heatmap**. Read across a row to see where one token's Query places its attention. Darker cells represent higher weights. The numbers are illustrative, and each row sums to 1.
+
+![Illustrative attention heatmap](./images/attention-heatmap.svg)
+
 ### 4. Use attention weights to combine Value vectors
 
 Now that the model has attention weights, it uses them to combine the Value vectors.
@@ -132,6 +140,8 @@ flowchart TD
 ~~~
 
 The result is a **context vector** for the token whose Query we started with.
+
+![How attention weights combine Value vectors into a context vector](./images/weighted-values.svg)
 
 In simple words: the token gathers information from the other tokens, giving more importance to the tokens with higher attention weights.
 
