@@ -18,7 +18,7 @@ Does that mean their meanings are similar because their IDs are close?
 
 No. Token IDs are arbitrary identifiers from the tokenizer's vocabulary. Their numerical distance does not represent similarity or meaning.
 
-The model therefore looks up a learned vector for each token ID.
+The model uses each token ID to look up a learned vector. This vector is the token's embedding.
 
 ## What is an embedding?
 
@@ -34,13 +34,23 @@ Real models use vectors with many more dimensions. These numbers are learned dur
 
 An embedding is not a dictionary definition of a word. It is a learned numerical representation that helps the model process language patterns.
 
-## How does the embedding lookup work?
+## What is an embedding matrix?
 
-Think of the embedding matrix as a giant lookup table.
+Think of the embedding matrix as a giant lookup table in a typical LLM.
 
 - Each row corresponds to a token ID in the vocabulary.
-- Each row contains a vector of numbers.
+- Each row contains that token's embedding vector.
 - The number of values in each vector is called the **embedding dimension**.
+
+For example, imagine a model has:
+- A vocabulary of 50,000 tokens
+- An embedding dimension of 4
+
+Its embedding matrix would have 50,000 rows and 4 columns.
+
+This is a simplified example. Real models generally use much larger dimensions.
+
+## How does the embedding lookup work?
 
 For our sentence, the process looks like this:
 
@@ -61,12 +71,14 @@ flowchart TD
 In simple terms:
 
 1. The model receives a token ID.
-2. It uses that ID to look up the matching row in the embedding matrix.
+2. It uses that ID as an index to look up the matching row in the embedding matrix.
 3. That row gives it the token's embedding vector.
 4. It repeats this for every token in the input sequence.
-5. The vectors are arranged in sequence order and passed into the Transformer.
+5. The vectors are kept in the original token order and form a matrix.
 
-The result is a matrix of vectors — one vector for each input token.
+The result is a sequence of vectors — one vector for each input token.
+
+**Important:** The token ID is used to find the vector. The Transformer works with the vectors and later hidden representations, not with the token ID as if its numerical value carried meaning.
 
 ## What does an embedding dimension mean?
 
@@ -77,8 +89,6 @@ For example, if a model uses an embedding dimension of 4, a token might be repre
 ```text
 "The" → [0.12, -0.45, 0.78, 0.33]
 ```
-
-This is a tiny illustrative example. Real models generally use much larger dimensions.
 
 If our input has 12 tokens and each embedding has 4 values, the resulting sequence matrix has 12 rows and 4 columns:
 
@@ -120,9 +130,9 @@ Consider:
 
 The order of the tokens matters. If we rearrange them, the sentence can mean something different.
 
-The token embedding lookup gives us a vector for each token, but we also need positional information.
+The token embedding lookup gives us a vector for each token, but the model also needs positional information.
 
-### How is positional information added?
+### How is positional information incorporated?
 
 Transformer models use positional techniques to represent token order.
 
@@ -131,27 +141,15 @@ One common approach is to add a positional vector to each token embedding:
 ```text
 Token embedding
        +
-Positional information
+Positional vector
        |
        v
 Input representation
 ```
 
-For example:
+Not every model adds positional vectors in exactly this way. Some models use techniques such as **rotary positional embeddings (RoPE)**, which incorporate positional information within the attention mechanism by changing how query and key representations are used.
 
-```mermaid
-flowchart TD
-    A["Token ID"] --> B["Embedding lookup"]
-    B --> C["Token embedding"]
-    D["Token position"] --> E["Positional representation"]
-    C --> F["Combine token and position information"]
-    E --> F
-    F --> G["Input representation for Transformer"]
-```
-
-Not every model adds positional vectors in exactly this way. Some use other techniques, such as rotary positional embeddings (RoPE), to incorporate positional information.
-
-For now, remember: the model needs information about both the token and its position in the sequence.
+So, the important idea is: the model needs information about both the token and its position. Different Transformer architectures provide that information in different ways.
 
 ## Putting Step 1 and Step 2 together
 
@@ -163,7 +161,7 @@ flowchart TD
     B --> C["Token IDs"]
     C --> D["Embedding lookup"]
     D --> E["Token embedding vectors"]
-    E --> F["Add / incorporate positional information"]
+    E --> F["Positional information is incorporated"]
     F --> G["Input representations"]
     G --> H["Next: Transformer blocks"]
 ```
@@ -172,28 +170,23 @@ At this point, the text has been converted into numerical vectors, with position
 
 These representations are what enter the Transformer.
 
-## Quick recap
+## Summary: What, Why and How?
 
-| Concept | My understanding |
-|---|---|
-| Embedding | A learned vector of numbers representing a token |
-| Embedding matrix | A lookup table containing token vectors |
-| Embedding dimension | Number of values in each vector |
-| Positional information | Information that helps the model represent token order |
-| Input representation | Token representation with positional information incorporated |
+**1. What are embeddings?**
 
-## Questions to check my understanding
+Embeddings are learned vectors of numbers that represent tokens in a multidimensional space.
 
-1. Why do we need embeddings if we already have token IDs?
-2. Why doesn't the numerical value of a token ID represent its meaning?
-3. What does one row in an embedding matrix represent?
-4. What is the embedding dimension?
-5. Why does a model need positional information?
-6. Do all Transformer models add positional information in exactly the same way?
+**2. Why do we need them?**
+
+Token IDs are only identifiers; their numerical values do not represent meaning. Embeddings provide learned representations that the model can use to process language patterns and relationships.
+
+**3. How do they work?**
+
+A token ID is used to look up the corresponding row in the embedding matrix. Each token gets a vector, and the vectors form a sequence matrix. Positional information is also incorporated so the model can account for token order.
 
 ## Next step
 
-We now have a sequence of token representations that include information about token identity and position.
+We now have a sequence of token representations, with information about token identity and position.
 
 But how does the model use the other tokens in the sentence to understand each token in context?
 
