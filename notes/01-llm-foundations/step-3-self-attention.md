@@ -1,184 +1,265 @@
 # Step 3: Self-Attention
 
-In this step, the model starts figuring out how words in a sentence are related to each other.
-
-It looks at the other words in the sequence and uses that information to understand each word in its context.
+In this step, the model starts figuring out how tokens in a sentence are related to each other. It looks at other tokens in the sequence and uses that information to understand each token in context.
 
 ## Where are we coming from?
 
-In the previous step, we learned about embeddings.
-
-We now have:
+In the previous step, we learned about embeddings. We now have:
 - An embedding vector for each token.
-- Positional information, which helps the model know where each token appears.
+- Positional information, which helps the model understand where each token appears.
 
-But there is still something missing.
-
-Each token has its own representation, but how does it get information about the other tokens in the sentence?
-
-This is where **self-attention** comes in.
+But each token's representation still needs information from the other tokens in the sentence. This is where **self-attention** comes in.
 
 ## What is self-attention?
 
 Self-attention is a mechanism where each token looks at other tokens in the same sequence to decide how much information it should take from them.
 
-In simple words:
+**Each token looks at the other tokens to understand its context.**
 
-**Each word looks at the other words to understand its context.**
-
-### Let's understand with an example
-
-Consider this sentence:
+### Example
 
 > The animal didn't cross the street because it was tired.
 
-What does "it" refer to?
-
-To understand this sentence, we need to connect "it" with "animal".
-
-Self-attention helps the model learn these relationships by allowing tokens to look at other tokens in the sentence.
-
-### Visual flow
-
-```text
-Input sentence
-      |
-      v
-Token embeddings + position information
-      |
-      v
-Self-Attention
-      |
-      v
-Each token looks at other tokens
-      |
-      v
-Calculates attention weights
-      |
-      v
-Combines information from other tokens
-      |
-      v
-Updated token representations
-(Context-aware representations)
-```
+To understand the word "it", the model needs to connect it with "animal". Self-attention helps the model learn relationships like this by allowing tokens to pay attention to other tokens in the sentence.
 
 ## What happens inside self-attention?
 
-Self-attention uses three things:
+Let's follow the calculation one step at a time.
+
+### 1. Create Query, Key and Value vectors
+
+For every token, the model creates three vectors:
 
 - **Query (Q):** What information am I looking for?
-- **Key (K):** What information do I contain? How can others match with me?
+- **Key (K):** What information do I contain? How can another token match with me?
 - **Value (V):** What information do I provide if another token pays attention to me?
 
-Think of it like this:
+The model creates these vectors by applying learned transformations to the token representations.
 
-Imagine every token is asking a question.
+\`\`\`text
+Token representations
+        |
+        v
+  -----------------
+  |       |       |
+  Q       K       V
+Question Match  Information
+\`\`\`
 
-- Query is the question.
-- Key helps determine whether another token matches that question.
-- Value is the information that token can contribute.
+Think of it this way:
+- Query is the question a token is asking.
+- Key helps other tokens decide whether this token is relevant to their question.
+- Value is the information this token can contribute.
 
-### How do Q, K and V work together?
+### 2. Compare Queries and Keys to calculate attention scores
 
-Let's break it down:
+A token compares its Query with the Key of every token in the sequence — including its own Key.
 
-1. Every token gets a Query, Key and Value vector.
-2. The model compares Queries with Keys to calculate how much attention one token should give to another.
-3. These scores are converted into attention weights.
-4. The weights are used to combine the Value vectors.
-5. The result is a new representation for each token.
+The comparison is done using a **dot product**. The dot product gives a score that indicates how well a Query matches a Key. A higher score means a stronger match before normalization.
 
-### Visual explanation
+For example:
 
-```text
-             Token representations
-                      |
-             -------------------
-             |        |        |
-             Q        K        V
-             |        |        |
-             |        v        |
-             |   Compare Q & K |
-             |        |        |
-             |        v        |
-             | Attention weights
-             |        |
-             |        v
-             |  Combine Values
-             |        |
-             ---------|
-                      v
-              Context vector
-```
+\`\`\`text
+Query = [2, 3]
+Key   = [4, 1]
 
-The attention weights tell the model how much information to take from each token.
+Dot product:
+(2 × 4) + (3 × 1)
+= 8 + 3
+= 11
+\`\`\`
 
-For example, a token might give more attention to one word and less attention to another.
+So, the raw attention score is **11**.
+
+The model does this comparison between a token's Query and all the Keys.
+
+\`\`\`text
+                 Query of "it"
+                       |
+          ---------------------------
+          |            |            |
+       Key: The     Key: animal   Key: tired
+          |            |            |
+       Score 1       Score 8      Score 5
+\`\`\`
+
+These numbers are illustrative. The scores are called **attention scores**. At this stage, they are raw scores — they are not yet attention weights.
+
+### 3. Scale the scores and apply Softmax
+
+Before applying Softmax, the scores are scaled by dividing them by the square root of the Key vector size (√dₖ).
+
+Why scale them? When vector dimensions are large, dot products can become large too. Scaling helps keep the scores in a range that makes Softmax behave more reliably during training.
+
+Then the model applies **Softmax**.
+
+Softmax converts the scores into weights:
+- Each weight is positive.
+- All weights for one Query add up to 1.
+- A higher weight means that token contributes more information to the result.
+
+For example, imagine Softmax produces these weights:
+
+\`\`\`text
+Token:    The     animal    tired
+Weight:   11%      84%       5%
+\`\`\`
+
+These are illustrative weights, not the calculated Softmax result of the example dot-product scores above.
+
+The important idea is:
+
+**Attention scores → Softmax → Attention weights**
+
+### 4. Use attention weights to combine Value vectors
+
+Now that the model has attention weights, it uses them to combine the Value vectors.
+
+A token's Value vector is multiplied by its attention weight. Then all the weighted Value vectors are added together.
+
+\`\`\`text
+Value(The)     × 11%  ----\\
+                           \\
+Value(animal)  × 84%  ------+----> Add them together
+                           /             |
+Value(tired)   ×  5%  ----/              v
+                                      Context
+                                       vector
+\`\`\`
+
+The result is a **context vector** for the token whose Query we started with.
+
+In simple words: the token gathers information from the other tokens, giving more importance to the tokens with higher attention weights.
+
+### 5. Repeat this for every token
+
+So far, we followed the calculation for one token's Query. But the model does this for every token:
+
+1. Take that token's Query.
+2. Compare it with all the Keys.
+3. Calculate attention scores.
+4. Apply Softmax to get attention weights.
+5. Use those weights to combine the Value vectors.
+6. Produce that token's context vector.
+
+At the end, we have a new context-aware representation for every token.
+
+\`\`\`text
+Input token representations
+             |
+             v
+      Self-attention
+             |
+     -----------------
+     |       |       |
+  Token 1  Token 2  Token 3
+     |       |       |
+  Context  Context  Context
+  vector   vector   vector
+     |       |       |
+     -----------------
+             |
+             v
+  Context-aware representations
+\`\`\`
 
 ## What is a context vector?
 
-A context vector is the updated representation of a token after it has used information from other tokens through attention.
+A context vector is the updated representation produced for a token by the attention calculation. It combines information from the token's own Value vector and the Value vectors of other tokens, according to the attention weights.
 
-In simple words:
+**The token's representation is updated with information from other relevant tokens.**
 
-**The original token representation gets updated with information from other relevant tokens.**
-
-This means the representation now carries information about:
-- The token itself.
-- Its position in the sequence.
-- Information gathered from other tokens.
-
-So, instead of every token being represented independently, it now has information about its context.
+This helps the model represent a token differently depending on the sentence around it.
 
 ## Why do we need Multi-Head Self-Attention?
 
-You might have noticed that we are talking about attention, but LLMs often use **Multi-Head Self-Attention**.
+One attention head performs one attention calculation using its own learned Query, Key and Value projections.
 
-Why multiple heads?
+But a sentence can contain many kinds of relationships. So, Transformers use multiple attention heads in parallel.
 
-Because one attention head might learn one kind of relationship, while another head might learn a different kind.
-
-For example, different heads might learn to focus on:
-
-- Nearby words and sentence structure.
+Different heads may learn different patterns, for example:
+- Relationships between nearby words.
 - Relationships between words that are far apart.
-- Other useful patterns in the sentence.
+- Other useful patterns in the sequence.
 
-These are examples of patterns heads *may* learn. Every head does not have a fixed role.
+These are examples of patterns heads *might* learn. Heads do not have fixed, pre-assigned roles.
 
-### Visual explanation
+\`\`\`text
+               Input representations
+                         |
+          --------------------------------
+          |              |               |
+        Head 1         Head 2          Head 3
+          |              |               |
+     Self-attention Self-attention  Self-attention
+          |              |               |
+          --------------------------------
+                         |
+                  Concatenate outputs
+                         |
+                         v
+                 Output projection
+                         |
+                         v
+              Multi-head attention output
+\`\`\`
 
-```text
-             Input representations
-                       |
-          -------------------------
-          |           |           |
-       Head 1       Head 2      Head 3
-          |           |           |
-       Attention   Attention   Attention
-          |           |           |
-          -------------------------
-                       |
-                 Combine outputs
-                       |
-                       v
-              Updated representations
-```
+Each head has its own learned Q, K and V projections and produces its own output. The outputs from all heads are **concatenated** and then passed through an output projection to create the multi-head attention output.
 
-Each head performs its own attention calculation using its own Q, K and V projections.
+## The complete attention flow
 
-The outputs from all heads are combined to produce the final output of the multi-head attention layer.
+\`\`\`text
+Input embeddings + positional information
+                  |
+                  v
+            Create Q, K, V
+                  |
+                  v
+        Compare Queries with Keys
+                  |
+                  v
+           Raw attention scores
+                  |
+                  v
+             Scale scores
+                  |
+                  v
+               Softmax
+                  |
+                  v
+           Attention weights
+                  |
+                  v
+       Weighted sum of Value vectors
+                  |
+                  v
+           Context vectors
+                  |
+                  v
+       Repeat across attention heads
+                  |
+                  v
+        Concatenate head outputs
+                  |
+                  v
+          Output projection
+                  |
+                  v
+       Multi-head attention output
+\`\`\`
 
-## What happens after attention?
+The scaled dot-product attention calculation is often written as:
 
-After the attention calculation, we get updated representations for the tokens.
+\`\`\`text
+Attention(Q, K, V) = softmax((QKᵀ) / √dₖ) V
+\`\`\`
 
-These representations contain information gathered from other tokens in the sequence.
+Don't worry about memorizing the formula yet. It represents the same steps we just walked through:
 
-The next parts of the transformer block process these representations further.
-
-I will learn about the complete transformer block in the next topics.
+1. Compare Q and K using dot products.
+2. Scale the scores.
+3. Apply Softmax to get weights.
+4. Use the weights to combine V.
 
 ## Quick recap
 
@@ -186,24 +267,25 @@ I will learn about the complete transformer block in the next topics.
 |---|---|
 | Self-attention | Each token looks at other tokens to gather relevant information |
 | Query (Q) | What information am I looking for? |
-| Key (K) | How can another token match my query? |
+| Key (K) | What information do I contain, so another token can match with me? |
 | Value (V) | What information can I provide? |
-| Attention weights | How much attention one token gives to other tokens |
-| Context vector | Updated token representation containing information from other tokens |
-| Multi-head attention | Multiple attention heads learn different patterns in parallel |
+| Dot product | Compares a Query with a Key to produce a raw attention score |
+| Softmax | Converts scores into positive weights that add up to 1 |
+| Attention weights | Show how much each token contributes to the result for a given Query |
+| Context vector | Updated representation for a token after combining weighted Value vectors |
+| Multi-head attention | Multiple attention heads perform attention in parallel; their outputs are combined |
 
 ## Questions to check my understanding
 
 1. Why do we need self-attention after embeddings?
 2. What are Query, Key and Value?
-3. What do attention weights tell us?
-4. What is a context vector?
-5. Why do we use multiple attention heads?
+3. What does the dot product between a Query and a Key give us?
+4. Why do we apply Softmax to the attention scores?
+5. How do attention weights and Value vectors produce a context vector?
+6. Why do we use multiple attention heads?
 
 ## Next step
 
-I understand the basic idea of self-attention now.
+I now understand how self-attention calculates attention scores and uses them to create context-aware token representations.
 
-Next, I want to understand the actual calculation behind attention:
-
-**How does the model calculate attention scores using Q, K and V?**
+Next, I want to understand what happens after the transformer processes these representations — including **logits** and how the model predicts the next token.
