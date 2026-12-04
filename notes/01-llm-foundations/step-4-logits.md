@@ -59,7 +59,7 @@ These numbers are just an example.
 
 The model has now produced one score for each possible token. In this example, "dog" has the highest logit.
 
-**Important:** The scores are not probabilities. They can be positive, negative, or zero, and they do not have to add up to 1.
+**Important:** Logits are unbounded numbers. They can be positive, negative, very large, very small, or zero. They are not probabilities, have no fixed range, and do not have to add up to 1.
 
 ## Why do we need logits?
 
