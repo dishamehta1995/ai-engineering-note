@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Explore token counts and token IDs for supported tokenizer encodings."
+  />
+  <title>Tokenization Explorer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <p class="eyebrow">LLM foundations · Week 1</p>
+      <h1>Tokenization Explorer</h1>
+      <p class="intro">
+        Enter text and see how a supported tokenizer breaks it into tokens.
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="input-heading">
+      <div class="field">
+        <label for="model">Model / encoding</label>
+        <select id="model" name="model">
+          <option value="o200k_base">GPT-4o family · o200k_base</option>
+        </select>
+        <p class="field__hint">
+          This first version exposes only the encoding configured in the app.
+        </p>
+      </div>
+
+      <div class="field">
+        <div class="field__heading">
+          <label for="input-text" id="input-heading">Input text</label>
+          <span id="character-count" class="muted">0 characters</span>
+        </div>
+        <textarea
+          id="input-text"
+          rows="6"
+          placeholder="Type or paste text here..."
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="tokenize-button" type="button">Tokenize text</button>
+        <button id="clear-button" class="button button--secondary" type="button">
+          Clear
+        </button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">
+        Enter some text to get started.
+      </p>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">Results</h2>
+
+      <div class="stats">
+        <article class="stat-card">
+          <span class="stat-card__label">Token count</span>
+          <strong id="token-count" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__label">Character count</span>
+          <strong id="result-character-count" class="stat-card__value">0</strong>
+        </article>
+      </div>
+
+      <div class="panel">
+        <h3>Token breakdown</h3>
+        <p class="muted">
+          Each chip shows a token's text and its token ID.
+        </p>
+        <ol id="token-list" class="token-list"></ol>
+      </div>
+
+      <details class="panel">
+        <summary>View token IDs</summary>
+        <pre id="token-ids" class="token-ids"></pre>
+      </details>
+    </section>
+
+    <footer class="app__footer">
+      <p>
+        Token counts apply to the input text and selected tokenizer. They do not
+        represent the complete token usage or billing of an API request.
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
