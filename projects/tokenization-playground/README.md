@@ -55,6 +55,29 @@ npm run build
 npm start
 ~~~
 
+
+## Why Next.js for this project?
+
+The initial idea was to build the playground with plain HTML, CSS and JavaScript. While exploring the implementation, the scope became clearer:
+
+- Each model can require a different tokenizer package, vocabulary or remotely loaded tokenizer assets.
+- The UI needs to manage asynchronous tokenizer loading, loading/error states and user input.
+- The app has multiple modes, such as raw text and chat-template tokenization.
+- The project may grow to support more tokenizers and experiments.
+
+Next.js was selected to provide a structured React application and a foundation that can grow as the experiment expands. The tokenizer work still runs in the browser; Next.js is used for the application structure and UI, not as a requirement for server-side inference.
+
+### Alternatives and trade-offs
+
+| Option | Advantages | Trade-offs |
+| --- | --- | --- |
+| Plain HTML, CSS and JavaScript | Minimal setup; enough for a small single-tokenizer demo | State and UI organisation can become harder to maintain as modes and integrations grow |
+| React with a build tool | Component model and explicit state management | Requires choosing and configuring the application tooling |
+| Next.js | Familiar React structure, routing and room for future application features | More framework than a small static demo strictly needs |
+
+**Decision:** Use Next.js because the intended scope includes multiple tokenizer integrations, asynchronous states and future extensions. This is a project-specific maintainability decision, not a claim that Next.js is required to run tokenizers in the browser.
+
+
 ## Architecture
 
 ~~~text
