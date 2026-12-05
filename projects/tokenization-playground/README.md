@@ -1,0 +1,94 @@
+# Tokenization Playground
+
+A browser-only Next.js application for comparing how different LLM tokenizers split the same input.
+
+## Supported tokenizers
+
+| Model | Integration | Tokenizer source |
+| --- | --- | --- |
+| OpenAI GPT-4o | js-tiktoken · o200k_base | Encoding data bundled with the npm package |
+| Meta Llama 3.2 Instruct | @huggingface/transformers · AutoTokenizer | unsloth/Llama-3.2-3B-Instruct |
+| Qwen 2.5 Instruct | @huggingface/transformers · AutoTokenizer | Qwen/Qwen2.5-7B-Instruct |
+
+The Hugging Face integrations download tokenizer configuration and vocabulary assets only. They do not download model weights or run model inference.
+
+## Features
+
+- Raw Text mode tokenizes only the supplied text, without adding model special tokens.
+- Chat Template (+ Roles) mode accepts a system prompt and user message.
+- Uses each Hugging Face tokenizer's own apply_chat_template method for Llama and Qwen.
+- Displays token counts, token pieces, visible whitespace markers, and hover details with token index and ID.
+- Shows tokenizer loading and error states.
+- Runs tokenization in the browser without API keys or Hugging Face authentication.
+
+## Important accuracy note: GPT-4o chat mode
+
+js-tiktoken provides the GPT-4o o200k_base encoding, but it does not expose OpenAI's complete private chat-request serializer. The playground therefore uses a ChatML-style message skeleton in GPT-4o Chat Template mode. Treat that panel as an educational approximation, not an exact API request or billing count.
+
+Llama and Qwen use the chat templates published with their tokenizer configurations through Transformers.js.
+
+## Create and run locally
+
+Create a fresh Next.js project with the same foundation:
+
+~~~bash
+npx create-next-app@latest tokenization-playground --typescript --tailwind --app --src-dir --import-alias "@/*" --eslint
+cd tokenization-playground
+npm install js-tiktoken @huggingface/transformers
+npm run dev
+~~~
+
+For this repository, the application is already scaffolded in this folder. Run:
+
+~~~bash
+cd projects/tokenization-playground
+npm install
+npm run dev
+~~~
+
+Open http://localhost:3000.
+
+## Production build
+
+~~~bash
+npm run build
+npm start
+~~~
+
+## Architecture
+
+~~~text
+Browser UI
+  |
+  +-- Raw Text / Chat Template mode
+  |
+  +-- OpenAI adapter
+  |     +-- js-tiktoken
+  |     +-- o200k_base
+  |
+  +-- Hugging Face adapter
+        +-- AutoTokenizer
+        +-- Llama 3.2 tokenizer assets
+        +-- Qwen 2.5 tokenizer assets
+  |
+  +-- Token IDs -> token pieces -> visual token pills
+~~~
+
+## Runtime and privacy
+
+- All tokenization runs client-side.
+- No API keys, backend routes, inference calls, or Hugging Face login are required.
+- First use of Llama and Qwen requires an internet connection to download public tokenizer assets.
+- Transformers.js uses browser-side caching for downloaded assets.
+- The text entered into the playground is not sent to an AI inference endpoint.
+
+## Bundling
+
+next.config.ts aliases sharp and onnxruntime-node to false for the browser-focused Transformers.js integration. The npm scripts explicitly select Webpack so this configuration is applied.
+
+## Current limitations
+
+- GPT-4o Chat Template mode is illustrative and does not claim exact API billing parity.
+- Provider-specific APIs for Gemini and Claude are not included because this project is intentionally zero-API-key and browser-only.
+- Tokenizer files are model-specific; choosing a different model requires loading that model's tokenizer configuration and assets.
+- Browser cache availability and persistence are controlled by the browser.
