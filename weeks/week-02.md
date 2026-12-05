@@ -1,24 +1,38 @@
 # Week 02: Transformer internals
 
 **Phase:** Phase 1 — Foundations  
-**Status:** Not started  
+**Status:** In progress  
 **Suggested effort:** 7–9 focused hours across flexible sessions
 
 ## Outcome
-Build a conceptual mental model of transformer architecture.
+Build a conceptual mental model of transformer architecture and demonstrate how self-attention creates context-aware token representations.
 
 ## Learning objectives
-- [ ] Token embeddings
-- [ ] positional information
-- [ ] self-attention
-- [ ] query/key/value
+- [x] Token embeddings
+- [x] positional information
+- [x] self-attention
+- [x] query/key/value
+- [ ] attention score calculation and scaling
+- [ ] softmax and attention weights
+- [ ] weighted sum of value vectors
+- [ ] multi-head attention
+- [ ] tensor dimensions and shapes through the attention flow
 - [ ] feed-forward blocks
-- [ ] residual connections and layers.
+- [ ] residual connections, layer normalization and stacked transformer blocks
 
 ## Hands-on lab
-**Deliverable:** Attention walkthrough
+**Deliverable:** Attention Playground
 
-Create a visual walkthrough showing how a tiny sequence attends to other tokens. Focus on information flow and tensor shapes; do not train a large model.
+Create a small visual experiment showing how a short sequence attends to other tokens and produces context-aware representations. Focus on information flow and tensor shapes; do not train a large model or connect to an external LLM.
+
+### Planned implementation scope
+1. Represent a short input sequence with small illustrative token embeddings and positional information.
+2. Calculate query, key and value vectors using small illustrative weight matrices.
+3. Calculate attention scores, apply scaling and softmax, and display the resulting attention weights.
+4. Calculate the weighted sum of value vectors and show the resulting context-aware representations.
+5. Display the relevant tensor dimensions at each stage.
+
+Use clearly labelled toy values for the experiment; do not present them as pretrained model weights or embeddings.
 
 ### Engineering expectations
 - Start with a small working baseline.
@@ -30,11 +44,13 @@ Create a visual walkthrough showing how a tiny sequence attends to other tokens.
 ## Questions to answer in your own words
 - [ ] What problem does attention solve?
 - [ ] What are Q, K and V?
-- [ ] Why are positions needed?
+- [ ] How are attention scores converted into weights?
+- [ ] How does the weighted sum of values produce a context-aware representation?
+- [ ] What problem does multi-head attention address?
 - [ ] What does a transformer block do?
 
 ## Documentation and portfolio
-Create a transformer-block diagram and plain-language explanation.
+Create a transformer-block diagram and plain-language explanation. Document the Attention Playground's calculations, tensor shapes, assumptions and limitations.
 
 Suggested resources:
 - 3Blue1Brown transformer videos
@@ -49,6 +65,9 @@ Suggested resources:
 - [ ] Weekly revision completed
 - [ ] Learning note committed to the repository
 - [ ] Public write-up considered (only if there is a useful insight)
+
+## Current progress notes
+The user has reported completing token embeddings, positional information, self-attention and Query/Key/Value. The Attention Playground has been scoped but implementation has not started.
 
 ## Weekly review
 **What can I now explain without notes?**
