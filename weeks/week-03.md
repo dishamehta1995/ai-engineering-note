@@ -8,10 +8,10 @@
 Understand why outputs vary and what inference settings control.
 
 ## Learning objectives
-- [ ] Logits
-- [ ] softmax
+- [x] Logits
+- [x] softmax
 - [ ] greedy decoding
-- [ ] temperature
+- [x] temperature
 - [ ] top-k/top-p
 - [ ] deterministic vs stochastic output
 - [ ] context limits and latency.
