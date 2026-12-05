@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #090d18;
+  --border: rgba(148, 163, 184, .16);
+  --muted: #94a3b8;
+  --foreground: #eef2ff;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--background); }
+body {
+  margin: 0; min-height: 100vh; color: var(--foreground);
+  background: radial-gradient(ellipse at 12% 0%, rgba(99,102,241,.16), transparent 34rem),
+              radial-gradient(ellipse at 90% 18%, rgba(14,165,233,.10), transparent 30rem),
+              var(--background);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+.app-shell { width: min(1440px, calc(100% - 40px)); margin: 0 auto; padding: 42px 0 64px; }
+.eyebrow { color: #a5b4fc; font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+.hero-title { margin: 12px 0 10px; font-size: clamp(34px,5vw,58px); line-height: 1.02; letter-spacing: -.055em; font-weight: 800; }
+.hero-copy { max-width: 680px; color: var(--muted); line-height: 1.65; font-size: 15px; }
+.mode-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: rgba(15,23,42,.82); }
+.mode-button { border: 0; border-radius: 8px; padding: 10px 14px; background: transparent; color: #94a3b8; font-size: 13px; font-weight: 700; }
+.mode-button[aria-pressed="true"] { background: #312e81; color: #e0e7ff; box-shadow: inset 0 0 0 1px rgba(165,180,252,.18); }
+.input-panel,.model-card { border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(145deg,rgba(17,24,39,.96),rgba(15,23,42,.88)); box-shadow: 0 18px 50px rgba(0,0,0,.16); }
+.input-panel { padding: 22px; }
+.field-label { display: block; margin-bottom: 9px; color: #cbd5e1; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.text-input { width: 100%; min-height: 124px; resize: vertical; border: 1px solid rgba(148,163,184,.2); border-radius: 12px; padding: 14px 15px; outline: none; background: #090f1d; color: #f8fafc; line-height: 1.65; transition: border .18s,box-shadow .18s; }
+.text-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+.text-input::placeholder { color: #64748b; }
+.helper { color: #64748b; font-size: 12px; line-height: 1.5; }
+.model-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
+.model-card { min-width: 0; padding: 18px; display: flex; flex-direction: column; }
+.model-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.model-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.model-subtitle { margin-top: 5px; color: #94a3b8; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.status-ready { color: #86efac; background: rgba(22,163,74,.13); }
+.status-loading { color: #fde68a; background: rgba(217,119,6,.14); }
+.status-error { color: #fca5a5; background: rgba(220,38,38,.14); }
+.count-row { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 4px; }
+.count { font-size: 42px; font-weight: 850; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.count-label { color: #94a3b8; font-size: 12px; }
+.result-caption { color: #64748b; font-size: 11px; }
+.token-area { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.token-area-title { margin-bottom: 10px; color: #cbd5e1; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.token-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 48px; }
+.token-pill { display: inline-flex; align-items: center; min-height: 28px; max-width: 100%; border: 1px solid color-mix(in srgb,var(--token-color),transparent 65%); border-radius: 7px; padding: 4px 7px; background: color-mix(in srgb,var(--token-color),transparent 88%); color: #f8fafc; font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.token-index { margin-right: 5px; color: color-mix(in srgb,var(--token-color),white 20%); font-size: 9px; opacity: .9; }
+.empty-state { color: #64748b; font-size: 12px; }
+.template-details { margin-top: 14px; }
+.template-details summary { color: #a5b4fc; cursor: pointer; font-size: 11px; font-weight: 700; }
+.template-preview { max-height: 150px; overflow: auto; margin-top: 9px; border: 1px solid var(--border); border-radius: 9px; padding: 10px; background: #080d17; color: #c4b5fd; font-family: ui-monospace,monospace; font-size: 10px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice { margin-top: 16px; border: 1px solid rgba(251,191,36,.18); border-radius: 12px; padding: 12px 14px; background: rgba(120,83,20,.12); color: #fcd34d; font-size: 12px; line-height: 1.6; }
+.loading-line { margin-top: 16px; height: 3px; overflow: hidden; border-radius: 999px; background: rgba(148,163,184,.13); }
+.loading-line::after { display: block; width: 38%; height: 100%; border-radius: inherit; background: #818cf8; content: ""; animation: loading 1.25s ease-in-out infinite; }
+@keyframes loading { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+.footer-note { margin-top: 24px; color: #64748b; font-size: 11px; line-height: 1.6; }
+@media(max-width:1050px) { .model-grid { grid-template-columns: 1fr 1fr; } .model-card:last-child { grid-column: 1/-1; } }
+@media(max-width:700px) { .app-shell { width: min(100% - 24px,560px); padding-top: 28px; } .model-grid { grid-template-columns: 1fr; } .model-card:last-child { grid-column: auto; } .input-panel { padding: 16px; } .mode-switch { width: 100%; } .mode-button { flex: 1; padding: 10px 7px; font-size: 11px; } .count { font-size: 36px; } }
