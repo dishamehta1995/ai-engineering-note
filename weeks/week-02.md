@@ -12,10 +12,10 @@ Build a conceptual mental model of transformer architecture and demonstrate how 
 - [x] positional information
 - [x] self-attention
 - [x] query/key/value
-- [ ] attention score calculation and scaling
-- [ ] softmax and attention weights
-- [ ] weighted sum of value vectors
-- [ ] multi-head attention
+- [x] attention score calculation and scaling
+- [x] softmax and attention weights
+- [x] weighted sum of value vectors
+- [x] multi-head attention
 - [ ] tensor dimensions and shapes through the attention flow
 - [ ] feed-forward blocks
 - [ ] residual connections, layer normalization and stacked transformer blocks
