@@ -25,6 +25,34 @@
           "Context-window experiment"
         ]
       }
+    },
+    "2": {
+      "status": "in-progress",
+      "completedObjectives": [
+        "token embeddings",
+        "positional information",
+        "self-attention",
+        "query/key/value"
+      ],
+      "pendingObjectives": [
+        "attention score calculation and scaling",
+        "softmax and attention weights",
+        "weighted sum of value vectors",
+        "multi-head attention",
+        "tensor dimensions and shapes",
+        "feed-forward blocks",
+        "residual connections, layer normalization and stacked transformer blocks"
+      ],
+      "deliverable": {
+        "name": "Attention Playground",
+        "status": "not-started",
+        "completed": [],
+        "pending": [
+          "Implement a visual walkthrough of Q/K/V, attention scores, softmax weights and weighted value aggregation",
+          "Display tensor dimensions at each stage",
+          "Add tests, document observations, limitations and alternatives"
+        ]
+      }
     }
   }
 }
