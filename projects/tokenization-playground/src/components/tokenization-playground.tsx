@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 
 type Mode = "raw" | "chat";
 type Status = "loading" | "ready" | "error";
@@ -79,7 +80,7 @@ function TokenPills({ tokens }: { tokens: TokenView[] }) {
           <span
             key={index}
             className="token-pill"
-            style={{ "--token-color": "hsl(" + hue + " 82% 68%)" } as React.CSSProperties}
+            style={{ "--token-color": "hsl(" + hue + " 82% 68%)" } as CSSProperties}
             title={"Token index: " + index + " · Token ID: " + token.id +
               " · Raw piece: " + JSON.stringify(token.text)}
           >
@@ -342,7 +343,7 @@ export default function TokenizationPlayground() {
   ]);
 
   const inputLength = useMemo(
-    () => (mode === "raw" ? rawText.length : userMessage.length),
+    () => Array.from(mode === "raw" ? rawText : userMessage).length,
     [mode, rawText, userMessage],
   );
 
