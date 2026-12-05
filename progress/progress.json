@@ -1,5 +1,30 @@
 {
   "schemaVersion": 1,
-  "updatedAt": null,
-  "weeks": {}
+  "updatedAt": "2026-12-05",
+  "weeks": {
+    "1": {
+      "status": "in-progress",
+      "completedObjectives": [
+        "tokens",
+        "tokenisation",
+        "next-token prediction",
+        "logits and sampling"
+      ],
+      "pendingObjectives": [
+        "context windows",
+        "inference"
+      ],
+      "deliverable": {
+        "name": "Tokenisation Playground",
+        "status": "in-progress",
+        "completed": [
+          "Browser-based tokenizer comparison",
+          "Token counts, token pieces and token IDs"
+        ],
+        "pending": [
+          "Context-window experiment"
+        ]
+      }
+    }
+  }
 }
