@@ -188,8 +188,8 @@ export default function TokenizationPlayground() {
 
     const loadOpenAI = async () => {
       try {
-        const { get_encoding } = await import("js-tiktoken");
-        const loadedEncoding = get_encoding("o200k_base");
+        const { getEncoding } = await import("js-tiktoken");
+        const loadedEncoding = getEncoding("o200k_base");
         if (!active) return;
         setEncoding(loadedEncoding);
         setOpenAIStatus("ready");
